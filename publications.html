@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Yuan Fang">
+  <title>Publications | Yuan Fang</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="index.html">About</a>
+    <a href="publications.html" aria-current="page">Publications</a>
+  </nav>
+  <main id="publications" aria-label="Publications">
+    <div class="pub">
+      <div class="pub-thumb">
+        <a href="https://yfang777.github.io/UniKey_Blog/"><video src="assets/images/unikey_teaser.mp4" poster="assets/images/unikey_teaser.jpg" width="640" height="440" muted playsinline preload="metadata" aria-label="UniKey teaser video"></video></a>
+      </div>
+      <div class="pub-text">
+        <h2 class="pub-title">UniKey: Keypoints as a Unified Interface for Scalable Data Generation and Policy Learning</h2>
+        <a href="https://yfang.info/"><strong>Yuan Fang</strong></a>,
+        <a href="https://www.yixuanwang.me/">Yixuan Wang</a>,
+        <a href="https://penghaohsu.github.io/">Peng-Hao Hsu</a>,
+        <a href="https://www.linkedin.com/in/richard-cheng-83838088">Richard Cheng</a>,
+        <a href="https://www.cs.columbia.edu/~cxz/">Changxi Zheng</a>,
+        <a href="https://www.thekatherineliu.com/">Katherine Liu</a>, and
+        <a href="https://yunzhuli.github.io/">Yunzhu Li</a>
+        <br>
+        <span class="pub-links">ArXiv &nbsp; <a href="https://yfang777.github.io/UniKey_Blog/">[Project]</a> <a href="https://yfang777.github.io/UniKey_Blog/UniKey.pdf">[Paper]</a></span>
+        <br>
+        Keypoints as a unified interface for agents to generate expert and corrective data. The resulting policy runs for over 30 minutes with a 100% success rate.
+      </div>
+    </div>
+
+    <div class="pub">
+      <div class="pub-thumb">
+        <a href="https://www.youtube.com/watch?v=bZZSLsCq9u8"><video src="assets/images/gaze.mp4" poster="assets/images/gaze.jpg" width="800" height="600" muted playsinline preload="metadata" aria-label="Eye, Robot gaze video"></video></a>
+      </div>
+      <div class="pub-text">
+        <h2 class="pub-title">Eye, Robot: Learning Expressive Gaze Dynamics From Human Motion Data</h2>
+        <a href="https://yuhang-hu.com/">Yuhang Hu</a>,
+        <a href="#">Junlin Lyu</a>,
+        <a href="https://yfang.info/"><strong>Yuan Fang</strong></a>,
+        <a href="#">Xiaoying Shen</a>,
+        <a href="https://www.lechen-zhang.com/">Lechen Zhang</a>,
+        <a href="https://jl6017.github.io/">Jiong Lin</a>,
+        <a href="https://judahgoldfeder.com/">Judah Goldfeder</a>,
+        <a href="#">Steven Tian</a>, and
+        <a href="https://www.hodlipson.com/">Hod Lipson</a>
+        <br>
+        <span class="pub-links">CoRL 2026 &nbsp; <a href="https://www.youtube.com/watch?v=bZZSLsCq9u8">[Video]</a></span>
+        <br>
+        A Transformer-VAE that learns expressive, full-head gaze dynamics for a robotic face from human motion data.
+      </div>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll('.pub').forEach((publication) => {
+      const video = publication.querySelector('video');
+      if (!video) return;
+
+      publication.addEventListener('mouseenter', () => {
+        video.play().catch(() => {});
+      });
+    });
+  </script>
+</body>
+</html>

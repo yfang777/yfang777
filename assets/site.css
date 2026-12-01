@@ -1,0 +1,159 @@
+@font-face {
+  font-family: Charter;
+  src: url("fonts/charter_regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Charter;
+  src: url("fonts/charter_bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+body {
+  width: 53.3333%;
+  margin: 48px auto;
+  font: 1rem/1.5 Charter, Georgia, serif;
+  color: #444;
+  background: #fefefe;
+}
+
+nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #ddd;
+}
+
+nav a {
+  color: #444;
+}
+
+nav a[aria-current="page"] {
+  color: #111;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+#profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 5%;
+}
+
+#profile img {
+  display: block;
+  width: 19.2%;
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  margin-top: 2.5rem;
+  object-fit: cover;
+}
+
+#profile-intro {
+  flex: 1;
+  min-width: 0;
+}
+
+.advisor {
+  white-space: nowrap;
+}
+
+h1 {
+  margin: 0 0 0.5em;
+  font-size: inherit;
+  font-weight: normal;
+  line-height: 1.5;
+  color: #111;
+}
+
+#profile h1 {
+  font-size: 30px;
+}
+
+p {
+  margin: 1em 0;
+}
+
+a {
+  color: #0645ad;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #06e;
+  text-decoration: underline;
+}
+
+.pub {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  padding: 20px 0;
+}
+
+.pub:first-child {
+  padding-top: 8px;
+}
+
+.pub-thumb {
+  width: 19.2%;
+  flex-shrink: 0;
+}
+
+.pub-thumb video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pub-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pub-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: bold;
+  color: #000;
+}
+
+.pub-links {
+  color: #000;
+  font-weight: bold;
+}
+
+.pub-links a {
+  font-weight: normal;
+}
+
+@media (max-width: 760px) {
+  body {
+    width: auto;
+    margin: 24px 20px;
+  }
+
+  #profile,
+  .pub {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  #profile img {
+    width: 154px;
+    margin-top: 0;
+  }
+
+  .pub-thumb {
+    width: 100%;
+  }
+}
