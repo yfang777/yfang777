@@ -104,9 +104,24 @@ a:hover {
   padding-top: 8px;
 }
 
-.pub-thumb {
+.pub-thumb,
+.post-meta {
   width: 19.2%;
   flex-shrink: 0;
+}
+
+.blog-post {
+  align-items: flex-start;
+}
+
+.post-meta {
+  display: flex;
+  flex-direction: column;
+  color: #555;
+}
+
+.view-count {
+  font-size: 0.875rem;
 }
 
 .pub-thumb video {
@@ -156,5 +171,16 @@ a:hover {
 
   .pub-thumb {
     width: 100%;
+  }
+
+  .blog-post {
+    gap: 0.25rem;
+  }
+
+  .post-meta {
+    width: auto;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.75rem;
   }
 }
