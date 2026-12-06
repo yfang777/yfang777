@@ -29,38 +29,20 @@ nav {
   border-bottom: 1px solid #ddd;
 }
 
-nav a {
-  color: #444;
-}
-
 nav a[aria-current="page"] {
-  color: #111;
-  text-decoration: underline;
+  font-weight: bold;
   text-underline-offset: 0.25em;
 }
 
 #profile {
-  display: flex;
-  align-items: flex-start;
-  gap: 5%;
+  display: flow-root;
 }
 
 #profile img {
-  display: block;
-  width: 19.2%;
-  max-width: 100%;
+  float: right;
+  width: min(30%, 220px);
   height: auto;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  margin-top: 2rem;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-#profile-intro {
-  flex: 1;
-  min-width: 0;
+  margin: 0 0 1rem 5%;
 }
 
 .advisor {
@@ -84,12 +66,7 @@ p {
 }
 
 a {
-  color: #0645ad;
-  text-decoration: none;
-}
-
-a:hover {
-  color: #06e;
+  color: #000;
   text-decoration: underline;
 }
 
@@ -157,16 +134,10 @@ a:hover {
     margin: 24px 20px;
   }
 
-  #profile,
   .pub {
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
-  }
-
-  #profile img {
-    width: 154px;
-    margin-top: 0;
   }
 
   .pub-thumb {
