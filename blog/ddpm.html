@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Yuan Fang">
+  <title>2026.10.14 Denoising Diffusion Probabilistic Models (DDPM) | Yuan Fang</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/article.css">
+  <script src="../assets/katex/katex.min.js" defer></script>
+  <script src="../assets/article.js" defer></script>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="../index.html">About</a>
+    <a href="../publications.html">Publications</a>
+    <a href="../blog.html" aria-current="location">Blog</a>
+  </nav>
+  <main>
+    <article>
+      <h1>2026.10.14 Denoising Diffusion Probabilistic Models (DDPM)</h1>
+
+      <p>(Updated in 2026.10.14, Created in 2026.04)</p>
+      <h2>Preliminary</h2>
+      <p>Suppose we have <strong>Forward Process</strong> that converts data to noise <span class="math">q(x_t\mid x_{t-1})</span>, Parameterized <strong>Backward Process</strong> that converts noise to data <span class="math">p_\theta(x_{t-1}\mid x_t)</span>, and <strong>Noise</strong> <span class="math">p(x_T)</span>.</p>
+      <p>Overall, we want to generate noise from noise.</p>
+      <p>The data output from noise by backward process could be expressed by:</p>
+      <div class="math">
+      p_\theta(x_0)
+      =p(x_T) \prod_{t=1}^{T} p_\theta(x_{t-1}\mid x_t)
+      </div>
+
+      <h2>Normal Distribution Structure</h2>
+      <p>We could use Normal Distribution as the structure of forward process, backward process and noise.</p>
+      <div class="math">
+      p(x_T)=\mathcal N(x_T;0,I).
+      </div>
+
+      <div class="math">
+      q(x_t\mid x_{t-1})
+      =\mathcal N\!\left(x_t;\sqrt{1-\beta_t}\,x_{t-1},\beta_t I\right)
+      </div>
+
+      <div class="math">
+      p_\theta(x_{t-1}\mid x_t)
+      =\mathcal N\!\left(x_{t-1};\mu_\theta(x_t,t),\Sigma_\theta(x_t,t)\right)
+      </div>
+
+      <p>where <span class="math">\beta_t</span> is the scheduled noise scale, <span class="math">\mu_{\theta}</span> and <span class="math">\Sigma_{\theta}</span> are the network to capture noise to data process.</p>
+      <p>From <a href="#gaussian-conditioning">Gaussian Conditioning</a>, we can estimate the posterior of one variablefrom the joint distribution. With Gaussian structure, we could also combine multiple steps of the forward process into a single step.</p>
+      <p>Posterior of <span class="math">x_t</span> condition on data <span class="math">x_0</span></p>
+      <div class="math">
+      q(x_t\mid x_0)
+      =\mathcal N\!\left(x_t;\sqrt{\bar\alpha_t}\,x_0,(1-\bar\alpha_t)I\right),
+      </div>
+
+      <div class="math">
+      \alpha_t=1-\beta_t,
+      \qquad
+      \bar\alpha_t=\prod_{s=1}^{t}\alpha_s.
+      </div>
+
+      <p>Posterior of <span class="math">x_{t-1}</span> condition on data <span class="math">x_0</span> and next step noise <span class="math">x_{t}</span></p>
+      <div class="math">
+      q(x_{t-1}\mid x_t,x_0)
+      =\mathcal N\!\left(x_{t-1};\tilde\mu_t(x_t,x_0),\tilde\beta_t I\right).
+      </div>
+
+      <h2>Loss Function &amp; Variational bound</h2>
+      <p>If we do not want to assume the structure of p(x_0), we could use ELBO infer z’s structure</p>
+      <div class="math">
+      \mathbb E[-\log p_\theta(x_0)]
+      \leq
+      \mathbb E_{x_{1:T}\sim q(x_{1:T}\mid x_0)}
+      \left[-\log\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}\right].
+      </div>
+
+      <div class="math">
+      \text{Right} := \mathcal{L} = \mathbb{E}_q\left[
+      \underbrace{
+      D_{\mathrm{KL}}\!\left(
+      q(x_T\mid x_0)\,\|\,p(x_T)
+      \right)
+      }_{\text{constant}}
+      +\sum_{t=2}^{T}
+      \underbrace{
+      D_{\mathrm{KL}}\!\left(
+      q(x_{t-1}\mid x_t,x_0)\,\|\,p_\theta(x_{t-1}\mid x_t)
+      \right)
+      }_{L_{t-1}}
+      +\underbrace{
+      \log p_\theta(x_0\mid x_1)
+      }_{L_0}
+      \right].
+      </div>
+
+      <p>For <span class="math">L_{t-1}</span>, we could i</p>
+      <div class="math">
+      \mathcal L_{t-1}
+      :=D_{\mathrm{KL}}\!\left(
+      \underbrace{q(x_{t-1}\mid x_t,x_0)}_{\text{known}}
+      \,\|\,p_\theta(x_{t-1}\mid x_t)
+      \right) \\
+      =\mathbb E_q\left[
+      \frac{1}{2\sigma_t^2}
+      \left\|\tilde\mu_t(x_t,x_0)-\mu_\theta(x_t,t)\right\|^2
+      \right]+C.
+      </div>
+
+      <h2>Q &amp; A</h2>
+      <ul>
+      <li><p>Q1: What is the role of ELBO?</p>
+      <p>  Estimating <span class="math">p(x) = \int p(x|z) p(z) dz</span> is not computationally efficienct. Sampling z for many times may only get an estimate of a small region of x. Instead, we could use divergence between <span class="math">q(x_{t-1}|x_t, x_0)</span> and <span class="math">p_{\theta}(x_{t-1}|x_t)</span> to get local good gradient update.</p>
+      </li>
+      <li><p>Q2: Consider the plan that we cancel out the variational latent and directly train a neural net to estimate <span class="math">p_{\theta}(x_0)</span> with MSE Loss. Will it generate the figure from noise successfully?</p>
+      <p>  A: Consider the example of two images (one is all 1, one is all 0). If using the above training objective, the neural net will just predict 0. DDPM or VAE utilizes latent variable to avoid this problem.</p>
+      </li>
+      <li><p>Q3: What is the role of variational structure?</p>
+      <p>  Given generation problem, we could sample from the predesigned distribution and generate the figure. Another approach is to use Auto-regressive to generate one pixel by one pixel, like PixelCNN / PixelRNN.</p>
+      </li>
+      <li><p>Q4: Does DDPM use one model for multiple images? How does it generate the target image?</p>
+      <p>  DDPM trains one shared neural network on many images, with the same parameters used at every timestep. Here, we talk  unconditional DDPM, which could not To specify what kind of image to generate.</p>
+      </li>
+      </ul>
+      <h2>Appendix</h2>
+      <h3 id="gaussian-conditioning">Appendix 1: Gaussian Conditioning Posterior</h3>
+      <p>Suppose random variable A and B are conformed to Gaussian Distribution</p>
+      <div class="math">
+      \begin{bmatrix}A\\B\end{bmatrix}
+      \sim\mathcal N\!\left(
+      \begin{bmatrix}\mu_A\\\mu_B\end{bmatrix},
+      \begin{bmatrix}
+      \Sigma_{AA}&amp;\Sigma_{AB}\\
+      \Sigma_{BA}&amp;\Sigma_{BB}
+      \end{bmatrix}
+      \right),
+      </div>
+
+      <p>then the posterior of A conditioned on B is conformed to</p>
+      <div class="math">
+      A\mid B
+      \sim\mathcal N\!\left(
+      \mu_A+\Sigma_{AB}\Sigma_{BB}^{-1}(B-\mu_B),
+      \Sigma_{AA}-\Sigma_{AB}\Sigma_{BB}^{-1}\Sigma_{BA}
+      \right).
+      </div>
+
+      <p>For  DDPM, we have structure of</p>
+      <div class="math">
+      \begin{bmatrix}x_{t-1}\\x_t\end{bmatrix}
+      \sim\mathcal N\!\left(
+      \begin{bmatrix}
+      \sqrt{\bar\alpha_{t-1}}\,x_0\\
+      \sqrt{\bar\alpha_t}\,x_0
+      \end{bmatrix},
+      \begin{bmatrix}
+      (1-\bar\alpha_{t-1})I&amp;\sqrt{\alpha_t}(1-\bar\alpha_{t-1})I\\
+      \sqrt{\alpha_t}(1-\bar\alpha_{t-1})I&amp;(1-\bar\alpha_t)I
+      \end{bmatrix}
+      \right).
+      </div>
+
+      <p>Applying Gaussian conditioning gives</p>
+      <div class="math">
+      \begin{aligned}
+      \tilde\mu_t(x_t,x_0)
+      &amp;=\sqrt{\bar\alpha_{t-1}}\,x_0
+      +\frac{\sqrt{\alpha_t}(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}
+      \left(x_t-\sqrt{\bar\alpha_t}\,x_0\right)\\
+      &amp;=\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,x_0
+      +\frac{\sqrt{\alpha_t}(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,x_t,
+      \end{aligned}
+      </div>
+
+      <div class="math">
+      \tilde\beta_t
+      =\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t.
+      </div>
+
+      <h3>Appendix 2: KL divergence between Gaussians</h3>
+      <p>For <span class="math">p=\mathcal N(\mu_0,\Sigma_0)</span> and <span class="math">q=\mathcal N(\mu_1,\Sigma_1)</span>:</p>
+      <div class="math">
+      D_{\mathrm{KL}}(p\,\|\,q)
+      =\frac12\left[
+      \log\frac{|\Sigma_1|}{|\Sigma_0|}-d
+      +\operatorname{tr}(\Sigma_1^{-1}\Sigma_0)
+      +(\mu_1-\mu_0)^\top\Sigma_1^{-1}(\mu_1-\mu_0)
+      \right].
+      </div>
+
+      <p>Let</p>
+      <div class="math">
+      p_\theta(x_{t-1}\mid x_t)
+      =\mathcal N\!\left(x_{t-1};\mu_\theta(x_t,t),\sigma_t^2 I\right),
+      </div>
+
+      <p>where <span class="math">\sigma_t^2</span> is independent of <span class="math">\theta</span>. The constant <span class="math">C</span> below is also independent of <span class="math">\theta</span>.</p>
+      <h3>Appendix 3: <span class="math">\mu</span> and <span class="math">\epsilon</span>’s equivalence derivation</h3>
+      <div class="math">
+      x_t(x_0,\epsilon)
+      =\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,
+      \qquad \epsilon\sim\mathcal N(0,I).
+      </div>
+
+      <p>Substitute <span class="math">x_0=(x_t-\sqrt{1-\bar\alpha_t}\,\epsilon)/\sqrt{\bar\alpha_t}</span> into the posterior mean:</p>
+      <div class="math">
+      \begin{aligned}
+      \tilde\mu_t\!\left(
+      x_t,\frac{x_t-\sqrt{1-\bar\alpha_t}\,\epsilon}{\sqrt{\bar\alpha_t}}
+      \right)
+      &amp;=\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}
+      \frac{x_t-\sqrt{1-\bar\alpha_t}\,\epsilon}{\sqrt{\bar\alpha_t}}
+      +\frac{\sqrt{\alpha_t}(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,x_t\\
+      &amp;=\frac{1}{\sqrt{\alpha_t}}\left(
+      x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\epsilon
+      \right).
+      \end{aligned}
+      </div>
+
+      <p>The mean-squared part of the loss is</p>
+      <div class="math">
+      \mathbb E_q\left[
+      \left\|
+      \frac{1}{\sqrt{\alpha_t}}\left(
+      x_t(x_0,\epsilon)-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\epsilon
+      \right)
+      -\mu_\theta(x_t(x_0,\epsilon),t)
+      \right\|^2
+      \right].
+      </div>
+
+      <p>Choose the parameterization</p>
+      <div class="math">
+      \mu_\theta(x_t,t)
+      =\frac{1}{\sqrt{\alpha_t}}\left(
+      x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\epsilon_\theta(x_t,t)
+      \right)
+      </div>
+    </article>
+  </main>
+</body>
+</html>
